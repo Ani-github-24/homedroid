@@ -314,4 +314,27 @@ class AppsTest {
         assertEquals("oci", apps[0].update.kind)
         assertEquals("manual", apps[1].update.kind)
     }
+
+    @Test fun resolvesArmOciVariantForHomeAssistantWhileKeeping64BitPypiDefault() {
+        val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
+        val text = file.readText()
+
+        val haArm64 = Apps.parse(text, "arm64").first { it.id == "homeassistant" }
+        assertEquals("pypi", haArm64.update.kind)
+        assertTrue(haArm64.images.isEmpty())
+        assertTrue(haArm64.services.isEmpty())
+
+        val haArm = Apps.parse(text, "arm").first { it.id == "homeassistant" }
+        assertTrue("arm" in haArm.arches)
+        assertEquals("oci", haArm.update.kind)
+        assertEquals(mapOf("server" to "ghcr.io/home-assistant/home-assistant:2025.11.3"), haArm.images)
+        assertEquals(listOf("homeassistant-server"), haArm.serviceNames)
+        val svc = haArm.services.single()
+        assertEquals("server", svc.image)
+        assertEquals("1", svc.env["DISABLE_JEMALLOC"])
+        assertEquals("2", svc.env["MALLOC_ARENA_MAX"])
+        assertEquals("copy", svc.env["UV_LINK_MODE"])
+        assertEquals(listOf("@data/config" to "/config"), svc.binds)
+        assertTrue(svc.run!!.joinToString("\n").contains("python3 -m homeassistant --config /config"))
+    }
 }

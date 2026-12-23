@@ -795,6 +795,7 @@ class ServerService : Service() {
             throw java.io.IOException("${app.name} isn't available for this phone's CPU ($arch)")
         }
         alpine.ensure(Jobs::line)
+        if (app.images.isNotEmpty()) Jobs.line("Internal storage available: ${mb(paths.root.usableSpace)}")
         for ((key, ref) in app.images) {
             val dir = apps.imageDir(app, key)
             if (Oci.isUpToDate(dir, ref)) {

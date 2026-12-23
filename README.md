@@ -143,7 +143,7 @@ release.
 
 Homedroid is **1.3.0**. Android 8.0+ is required. On Android 7 or older, installing the APK fails with
 "There was a problem parsing the package" because the phone is too old; it is not a damaged download. Use ARM64 for most modern phones;
-Immich, Home Assistant, Jellyfin and local llama.cpp need 64-bit; local llama.cpp also needs Android 10+. Per-ABI APKs are about 50 to 60 MB and the universal
+Immich, Jellyfin and local llama.cpp need 64-bit (Home Assistant runs on 64-bit via PyPI and on 32-bit ARM via the pinned 2025.11.3 image); local llama.cpp also needs Android 10+. Per-ABI APKs are about 50 to 60 MB and the universal
 APK is larger. Apps and AI models download separately.
 
 | Phone | APK |
@@ -230,7 +230,7 @@ To use a self-hosted Headscale server instead of Tailscale's own, enter its `htt
 | Cloudflare solver | Passes Cloudflare browser checks for Prowlarr indexers with the phone's WebView (FlareSolverr-compatible); this phone only | 8191 |
 | Radarr / Sonarr | Find, download and file movies / TV shows | 7878 / 8989 |
 | Jellyseerr (Seerr) | Search and request page that feeds Radarr and Sonarr | 5055 |
-| Home Assistant | Network and cloud integrations (64-bit phones) | 8123 |
+| Home Assistant | Network and cloud integrations (`2025.11.3` image on 32-bit ARM) | 8123 |
 | IPCam | Live camera, photos, motion clips, microphone and spoken announcements | 8800 |
 | Local AI | llama.cpp, chat, routines, OpenAI-compatible API at `/v1` | 8090 |
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
@@ -649,9 +649,8 @@ still use software. Check your phone with your actual videos before promising it
 
 Immich backs up photos and videos, with machine learning (faces and smart search) disabled.
 Home Assistant supports network and cloud integrations; the Linux app cannot access USB
-Zigbee/Z-Wave radios or Bluetooth. Homedroid installs **Home Assistant Core** (a Python
-environment inside Alpine) on 64-bit phones only: 32-bit ARM has no prebuilt Python wheels for
-it, so every dependency would compile on the phone. Home Assistant OS, Supervised and Container
+Zigbee/Z-Wave radios or Bluetooth. On 64-bit devices (`arm64` / `amd64`), Homedroid installs **Home Assistant Core** (a Python
+environment inside Alpine via PyPI). On 32-bit ARM (`armeabi-v7a`, such as older Android phones and TV boxes), upstream dropped 32-bit wheels, so Homedroid pulls the pinned `2025.11.3` `linux/arm/v7` container image (`≈ 1.8 GB` unpacked) and seeds a low-RAM/low-flash `configuration.yaml` (`recorder` tuned to reduce flash writes, `trusted_proxies` preconfigured for Tailscale Serve). Home Assistant OS, Supervised and Container
 need a VM, Docker or a Supervisor, which an unrooted Android app cannot run, so add-ons are not available. Home Assistant
 shows an "unsupported installation method" repair notice for Core; it does not stop it from
 running, and the module's **Update** button keeps it current. IPCam offers live view, captures and motion-triggered clips.

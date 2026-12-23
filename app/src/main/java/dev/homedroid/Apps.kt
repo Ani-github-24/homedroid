@@ -92,7 +92,9 @@ class AppDef(
 
 /** The app directory: what can be installed, and what is. */
 class Apps(ctx: Context, private val paths: Paths) {
-    val catalog: List<AppDef> = ctx.assets.open("apps.json").bufferedReader().use { parse(it.readText()) }
+    val catalog: List<AppDef> = ctx.assets.open("apps.json").bufferedReader().use {
+        parse(it.readText(), AppVariantCore.archForNativeLibDir(paths.libDir.name))
+    }
 
     private val dir = File(paths.root, "apps").also { it.mkdirs() }
 
@@ -154,10 +156,10 @@ class Apps(ctx: Context, private val paths: Paths) {
     }
 
     companion object {
-        fun parse(json: String): List<AppDef> {
+        fun parse(json: String, arch: String? = null): List<AppDef> {
             val arr = JSONArray(json)
             return (0 until arr.length()).map { i ->
-                val o = arr.getJSONObject(i)
+                val o = AppVariantCore.resolveCatalogEntry(arr.getJSONObject(i), arch)
                 val images = o.optJSONObject("images")?.toMap().orEmpty()
                 AppDef(
                     id = o.getString("id"),
