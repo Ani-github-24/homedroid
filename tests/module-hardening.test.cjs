@@ -103,9 +103,13 @@ test('Home Assistant arm variant pins 2025.11.3 OCI image with low-RAM and low-f
   assert.equal(svc.env.DISABLE_JEMALLOC, '1');
   assert.equal(svc.env.MALLOC_ARENA_MAX, '2');
   assert.equal(svc.env.UV_LINK_MODE, 'copy');
-  assert.deepEqual(svc.binds, [['@data/config', '/config']]);
+  assert.equal(arm.storage.path, '/media');
+  assert.deepEqual(svc.binds, [['@data/config', '/config'], ['@storage', '/media']]);
   const sh = svc.run.join('\n');
   assert.match(sh, /if \[ ! -f \/config\/configuration\.yaml \]/);
+  assert.match(sh, /media_dirs:/);
+  assert.match(sh, /media_source:/);
+  assert.match(sh, /platform:\s*google_translate/);
   assert.match(sh, /purge_keep_days:\s*3/);
   assert.match(sh, /commit_interval:\s*60/);
   assert.match(sh, /use_x_forwarded_for:\s*true/);

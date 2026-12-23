@@ -334,7 +334,11 @@ class AppsTest {
         assertEquals("1", svc.env["DISABLE_JEMALLOC"])
         assertEquals("2", svc.env["MALLOC_ARENA_MAX"])
         assertEquals("copy", svc.env["UV_LINK_MODE"])
-        assertEquals(listOf("@data/config" to "/config"), svc.binds)
-        assertTrue(svc.run!!.joinToString("\n").contains("python3 -m homeassistant --config /config"))
+        assertEquals("/media", haArm.storagePath)
+        assertEquals(listOf("@data/config" to "/config", "@storage" to "/media"), svc.binds)
+        val haArmScript = svc.run!!.joinToString("\n")
+        assertTrue(haArmScript.contains("media_source:"))
+        assertTrue(haArmScript.contains("google_translate"))
+        assertTrue(haArmScript.contains("python3 -m homeassistant --config /config"))
     }
 }
